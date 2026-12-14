@@ -1,0 +1,49 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Name,    Type, SubType, Offset,   Size,    Flags
+# Muse Charm firmware for the Waveshare ESP32-S3-Touch-AMOLED-1.75C
+# (32 MB flash, 8 MB PSRAM). Same geometry rules as partitions_muse.csv
+# (the table sits at 0x10000, dual-OTA with rollback), except the app slots
+# are ~8 MB instead of 4 MB: the stock table's 4 MB slot is a choice, not a
+# hardware limit (xiaozhi-esp32 v2.2.6 ships an ~11 MB merged image for this
+# exact board), and the embedded face clip alone is 606 KB.
+#
+# The 16 MB question, verified 2026-12-07:
+# - ESP-IDF's own partition-table doc imposes NO 16 MB rule on app slots;
+#   it only requires app partitions to start 64 KB aligned (and data 4 KB).
+# - Espressif's ESP32-S3 memory-map diagram shows 32 MB IROM (0x42000000)
+#   and DROM (0x3C000000) windows.
+# - One independent project shipping 32 MB boards (BETTA HA Panel) states
+#   both app slots must lie inside the first 16 MB; its own tables use two
+#   6.5 MB slots for that reason.
+# - This table satisfies BOTH readings: ota_0 and ota_1 end at 0xFE0000,
+#   inside the first 16 MB, with 128 KB to spare. If the 16 MB rule turns
+#   out not to exist, the slots could grow to 0x7F0000 each; there is no
+#   need (the app is ~2.7 MB). The only definitive test is booting the
+#   image on the board (see MAC_BUILD.md); gen_esp32part.py does not check
+#   the 16 MB rule, so the build will not catch a violation of it.
+# apps/files/mg_queue keep the stock table's sizes and order, shifted past
+# the bigger app slots; everything still fits in the 32 MB flash
+# (last byte 0x17C0000, 23.75 MiB).
+nvs,       data, nvs,     0x11000,  0xC000,
+otadata,   data, ota,     0x1D000,  0x2000,
+phy_init,  data, phy,     0x1F000,  0x1000,
+ota_0,     app,  ota_0,   0x20000,  0x7E0000,
+ota_1,     app,  ota_1,   0x800000, 0x7E0000,
+prod_data, data, 0x40,    0xFE0000, 0x1000,
+prod_bak,  data, 0x41,    0xFE1000, 0x1000,
+apps,      data, littlefs, 0xFF0000, 2M,
+files,     data, littlefs, 0x11F0000, 4M,
+mg_queue,  data, 0x4D,    0x15F0000, 0x1D0000,
