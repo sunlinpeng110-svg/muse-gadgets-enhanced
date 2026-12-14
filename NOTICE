@@ -1,0 +1,12 @@
+muse-gadgets 功能升级版
+Copyright 2026 the muse-gadgets-enhanced contributors
+
+This product includes software developed by Meta Platforms, Inc. and
+affiliates (facebookincubator/muse-gadget-sdk), licensed under the
+Apache License, Version 2.0.
+
+Modifications in this fork (2026): Chinese CJK caption font enablement,
+cloud TTS playback of replies, enlarged centered captions, video-face
+farewell playback (30 s at sleep timeout, tap/button stop), 5-minute
+idle auto power-off, and a custom partition table for the Waveshare
+ESP32-S3-Touch-AMOLED-1.75C.

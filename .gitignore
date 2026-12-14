@@ -1,0 +1,19 @@
+# Build output (contains local sdkconfig with tokens/keys — never commit)
+esp32/build-*/
+build/
+sdkconfig
+sdkconfig.old
+
+# Secrets
+*.pem
+*.key
+.tts_key
+secrets.*
+
+# Editor / OS
+.DS_Store
+*.bak-*
+__pycache__/
+
+# Release assets (upload to GitHub Releases, not git)
+release/
